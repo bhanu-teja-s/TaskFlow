@@ -168,6 +168,40 @@ npm run build
 
 The production frontend build is generated in `frontend/dist`.
 
+## AI-Assisted Development — Code0
+
+The Code0 VS Code extension assisted with focused code reviews, workflow analysis, and test-design suggestions. These activities did not automatically apply code changes. Suggestions below are distinguished from confirmed outcomes; no unreported test execution or runtime verification is implied.
+
+### Express Middleware Review
+
+- **Assistance:** Code0 reviewed pasted Express CORS, JSON parsing, and session middleware configuration.
+- **Reviewed:** The middleware configuration provided for review.
+- **Outcome:** Code0 raised a potential concern about requests to non-routed paths. No code changes were made, and the concern was not confirmed as a vulnerability.
+
+### Task API Validation Review
+
+- **Assistance:** Code0 reviewed the task-creation handler.
+- **Reviewed:** The relevant handler and validation helper are in `backend/routes/taskRoutes.js` and can be compared.
+- **Outcome:** Code0 highlighted a possible missing `dueDate` validation case. Invalid-date runtime behavior was not confirmed during this activity.
+
+### Date-Validation Test Design
+
+- **Assistance:** Code0 suggested an edge-case test for `parseDueDate()`.
+- **Reviewed:** The suggestion concerned an invalid calendar date such as `2023-01-00`.
+- **Outcome:** The proposed test was not executed during this activity.
+
+### Task-Creation Workflow Analysis
+
+- **Assistance:** Code0 traced the task-creation workflow.
+- **Reviewed:** Validation, database writes, activity logging, and error handling in `backend/routes/taskRoutes.js`.
+- **Outcome:** Code0 suggested reviewing validation consistency. No code changes were made.
+
+### Backend Test Coverage Review
+
+- **Assistance:** Code0 reviewed and summarized task-related test coverage.
+- **Reviewed:** `backend/test/taskRoutes.test.js`.
+- **Outcome:** Code0 suggested further investigation of omitted and non-string `dueDate` values. Those suggested cases were not executed during the review.
+
 ## Security Notes
 
 - Passwords are hashed using Argon2id.
