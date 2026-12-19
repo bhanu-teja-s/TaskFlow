@@ -64,6 +64,9 @@ function createApp({
   demoUserId = process.env.DEMO_USER_ID,
 } = {}) {
   const app = express();
+  if (production) {
+    app.set("trust proxy", 1);
+  }
   const requireOwnedData = (req, res, next) => {
     if (!ownershipReady) {
       return res.status(503).json({
