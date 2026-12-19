@@ -110,7 +110,7 @@ Open `http://localhost:5173` in your browser.
 
 ## Demo Access
 
-**Live demo:** Coming soon.
+**Live demo:** [https://task-flow-pi-inky.vercel.app/](https://task-flow-pi-inky.vercel.app/)
 
 The application includes an interactive demo workspace for exploring task and team management. The demo uses a shared account, so changes made by demo visitors may persist and be visible to other visitors.
 
@@ -232,9 +232,9 @@ TaskFlow/
 
 ## Future Improvements
 
-- Production deployment with managed environment variables
-- Expanded reporting and productivity analytics
-- Additional automated end-to-end tests
+- Expand automated end-to-end testing for critical user workflows.
+- Improve productivity reporting and analytics.
+- Strengthen production monitoring and operational observability.
 
 ## License
 
