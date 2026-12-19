@@ -1,99 +1,207 @@
-# TaskFlow
+# TaskFlow — Team Task Management
 
-TaskFlow is a MERN task-management application for organizing work across projects. Its dashboard summarizes task progress and activity, while the Express API persists tasks and activity records in MongoDB.
+TaskFlow is a full-stack MERN task management application designed to help teams organize projects, assign responsibilities, track progress, and monitor productivity through an interactive dashboard.
+
+## Screenshots
+
+### Dashboard
+![TaskFlow Dashboard](docs/screenshots/dashboard.png)
+
+### Task Management
+![TaskFlow Tasks](docs/screenshots/tasks.png)
+
+### Team Workspace
+![TaskFlow Team](docs/screenshots/team.png)
 
 ## Features
 
-- Dashboard analytics for total, pending, in-progress, completed, and overdue tasks
-- Create, update status, and delete tasks
-- Search task titles and descriptions
-- Filter tasks by status and priority
-- Project progress calculated from tasks in each project
-- Weekly productivity chart based on task creation dates
-- Recent activity persisted for task creation, status changes, and deletion
+- **Dashboard analytics:** View total, pending, in-progress, completed, and overdue tasks.
+- **Task management:** Create, edit, update, assign, filter, search, and delete tasks.
+- **Project tracking:** Monitor project progress based on associated tasks.
+- **Team management:** Add, edit, and remove team members and track their task assignments.
+- **Calendar:** View scheduled tasks by due date and navigate between months.
+- **Activity tracking:** Record task creation, status changes, and deletion.
+- **Notifications:** View notifications and track unread counts.
+- **Authentication:** Register, sign in, maintain sessions, and sign out securely.
+- **Data isolation:** Keep tasks, activities, and team members scoped to their respective accounts.
+- **Interactive demo:** Explore a preconfigured workspace without creating an account.
+- **Validation and error handling:** Handle invalid input, duplicate emails, missing resources, and failed API requests.
 
-## Technology stack
+## Technology Stack
 
-- Frontend: React, Vite, Tailwind CSS, Recharts, and Lucide React
-- Backend: Node.js, Express, and Mongoose
-- Database: MongoDB
+| Layer | Technologies |
+|---|---|
+| Frontend | React, Vite, Tailwind CSS, DaisyUI |
+| Charts and icons | Recharts, Lucide React |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | Server-side sessions, Argon2id password hashing |
+| Testing | Node.js test runner and frontend lint/build checks |
 
-## Prerequisites
+## Getting Started
 
-- Node.js and npm. Development was tested with Node.js 24.14.0 and npm 11.9.0; these are tested versions, not minimum requirements.
-- A MongoDB deployment reachable by the backend
-- MongoDB transaction support: use a replica set or sharded cluster. A standalone MongoDB server does not support the transactions used to keep task changes and activity records consistent.
+### Prerequisites
 
-## Local setup
+- Node.js and npm
+- A MongoDB deployment that supports transactions, such as a replica set or sharded cluster
+- Git
 
-### Backend
+### 1. Clone the repository
 
-From the repository root, copy `backend/.env.example` to `backend/.env` and set `MONGODB_URI` to your local MongoDB replica-set URI. The example uses a replica set named `rs0`; configure your local MongoDB accordingly. Keep `.env` files private and out of version control.
+```bash
+git clone https://github.com/bhanu-teja-s/TaskFlow.git
+cd TaskFlow
+```
 
-```sh
+### 2. Configure the backend
+
+Create a local environment file by copying the example.
+
+**PowerShell:**
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+Open `backend/.env` and configure the required variables:
+
+```dotenv
+MONGODB_URI=your_mongodb_connection_string
+PORT=5000
+SESSION_SECRET=your_long_random_secret
+FRONTEND_URL=http://localhost:5173
+```
+
+Use a strong, randomly generated session secret. Configure any additional demo-account variables documented in `backend/README.md` if you want to create or reset the demo account.
+
+Never commit `.env` files or expose database credentials and session secrets.
+
+Install dependencies and start the backend:
+
+```powershell
 cd backend
 npm install
 npm run dev
 ```
 
-The backend loads `backend/.env` relative to `backend/server.js`. `npm run dev` uses Nodemon; `npm start` runs `node server.js`.
+The API runs at `http://localhost:5000` by default.
 
-### Frontend
+### 3. Configure the frontend
 
-In a second terminal, from the repository root, optionally copy `frontend/.env.example` to `frontend/.env`. The frontend defaults to the local backend URL if `VITE_API_URL` is unset.
+Open a second terminal at the repository root.
 
-```sh
+Optionally create a frontend environment file:
+
+```powershell
+Copy-Item frontend/.env.example frontend/.env
+```
+
+Set `VITE_API_URL` if your backend is hosted somewhere other than the default local address. Use the backend origin without an `/api` suffix.
+
+Install dependencies and start Vite:
+
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Vite serves the frontend at `http://localhost:5173` by default. `VITE_` variables are included in the browser bundle, so do not put credentials or other secrets in them.
+Open `http://localhost:5173` in your browser.
 
-## Environment variables
+## Demo Access
 
-| Variable | Application | Required | Default / example |
-| --- | --- | --- | --- |
-| `MONGODB_URI` | Backend | Yes | No default. The backend template contains a local replica-set example. |
-| `PORT` | Backend | No | `5000` |
-| `FRONTEND_URL` | Backend | No | No environment-variable default. `http://localhost:5173` is always allowed; setting this adds another allowed HTTP(S) origin. |
-| `VITE_API_URL` | Frontend | No | `http://localhost:5000`; use the backend origin without an `/api` suffix. |
+**Live demo:** Coming soon.
 
-The backend requires `MONGODB_URI` before it starts. Task changes and their corresponding activity records use MongoDB transactions, so the configured deployment must support transactions.
+The application includes an interactive demo workspace for exploring task and team management. The demo uses a shared account, so changes made by demo visitors may persist and be visible to other visitors.
 
-## API
+For demo-account setup instructions, see [`backend/README.md`](backend/README.md).
+
+## API Overview
 
 The local API base URL is `http://localhost:5000`.
 
-| Method and path | Description | Request body |
-| --- | --- | --- |
-| `GET /api/tasks` | List tasks, newest first | None |
-| `POST /api/tasks` | Create a task | JSON object with `title` (required, 3–100 trimmed characters); optional `description` (up to 500 characters), `project`, `priority` (`Low`, `Medium`, `High`), `status` (`Pending`, `In Progress`, `Completed`), and `dueDate` |
-| `PATCH /api/tasks/:id` | Update task status | JSON object such as `{ "status": "In Progress" }` |
-| `PUT /api/tasks/:id` | Update task status | Same body as PATCH |
-| `DELETE /api/tasks/:id` | Delete a task | None |
-| `GET /api/activities` | List the five most recent task activity records | None |
+### Authentication
 
-Task creation defaults `project` to `TaskFlow App`, `priority` to `Medium`, and `status` to `Pending` when omitted. The activities endpoint returns task-created, task-status-changed, and task-deleted events with their timestamps and task titles.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Register an account |
+| POST | `/api/auth/login` | Sign in |
+| POST | `/api/auth/logout` | Sign out |
+| GET | `/api/auth/session` | Check the current session |
+| POST | `/api/auth/demo` | Enter the configured demo workspace |
 
-## Checks
+### Tasks, activities, and team
 
-Run each command from its package directory:
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/tasks` | List accessible tasks |
+| POST | `/api/tasks` | Create a task |
+| PATCH | `/api/tasks/:id` | Update a task |
+| PUT | `/api/tasks/:id` | Update a task |
+| DELETE | `/api/tasks/:id` | Delete a task |
+| GET | `/api/activities` | List recent activity |
+| GET | `/api/team-members` | List team members |
+| POST | `/api/team-members` | Add a team member |
+| PATCH | `/api/team-members/:id` | Update a team member |
+| DELETE | `/api/team-members/:id` | Delete a team member |
 
-```sh
-# Backend tests
+Protected endpoints require a valid authenticated session. The server enforces account-level data access and validates incoming data.
+
+Refer to the backend route files for exact request fields and response formats.
+
+## Testing and Validation
+
+Run backend tests:
+
+```powershell
 cd backend
 npm test
+```
 
-# Frontend lint and production build
-cd ../frontend
+Run frontend linting and a production build:
+
+```powershell
+cd frontend
 npm run lint
 npm run build
 ```
 
-The frontend production build is written to `frontend/dist`.
+The production frontend build is generated in `frontend/dist`.
 
-## Screenshots and demo
+## Security Notes
 
-- Dashboard screenshots: **Placeholder — add screenshots before publishing.**
-- Live demo: **Placeholder — add a demo URL if one becomes available.**
+- Passwords are hashed using Argon2id.
+- Authentication uses server-side sessions and HTTP-only cookies.
+- Protected resources are scoped to the authenticated account.
+- Cross-origin write requests are checked by the backend.
+- Database connection strings and session secrets belong in environment variables.
+- MongoDB transactions require a compatible deployment.
+
+## Project Structure
+
+```text
+TaskFlow/
+├── backend/
+│   ├── config/
+│   ├── lib/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── scripts/
+│   └── test/
+├── frontend/
+│   └── src/
+├── docs/
+│   └── screenshots/
+└── README.md
+```
+
+## Future Improvements
+
+- Production deployment with managed environment variables
+- Expanded reporting and productivity analytics
+- Additional automated end-to-end tests
+
+## License
+
+No license has been specified yet.
